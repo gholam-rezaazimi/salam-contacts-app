@@ -1,0 +1,101 @@
+// lang: en
+
+mut names := Vector {} as Vector<str>
+mut phones := Vector {} as Vector<str>
+mut name_text := ""
+mut phone_text := ""
+mut problem := ""
+
+func set_name(v: str):
+    name_text = v
+end
+
+func set_phone(v: str):
+    phone_text = v
+end
+
+func add_contact():
+    name := name_text.Trim()
+    phone := phone_text.Trim()
+    if name.Len() == 0:
+        problem = "Enter a name"
+        ret
+    end
+    if phone.Len() == 0:
+        problem = "Enter a phone number"
+        ret
+    end
+    names.Push(name)
+    phones.Push(phone)
+    name_text = ""
+    phone_text = ""
+    problem = ""
+end
+
+func remove_contact(at: int):
+    names.RemoveAt(at)
+    phones.RemoveAt(at)
+end
+
+component ContactRow(name: str, phone: str, at: int):
+    item:
+        content = name + ": " + phone
+        button:
+            click = (): remove_contact(at) end
+            content = "delete"
+        end
+    end
+end
+
+component ContactList:
+    if problem.Len() > 0:
+        paragraph:
+            color = "#b42318"
+            content = problem
+        end
+    end
+    if names.Len() == 0:
+        paragraph:
+            content = "No contacts yet."
+        end
+    else:
+        list:
+            each i, name in names:
+                ContactRow:
+                    key = i
+                    name = name
+                    phone = phones.Get(i)
+                    at = i
+                end
+            end
+        end
+    end
+end
+
+page:
+    title = "Contacts"
+    box:
+        heading:
+            size = 1
+            content = "Contacts"
+        end
+        paragraph: content = "Name" end
+        input:
+            value = name_text
+            placeholder = "Ada Lovelace"
+            input = set_name
+        end
+        paragraph: content = "Phone" end
+        input:
+            value = phone_text
+            placeholder = "+1 555 0100"
+            input = set_phone
+        end
+        button:
+            click = add_contact
+            content = "Add contact"
+        end
+        ContactList: end
+    end
+end
+
