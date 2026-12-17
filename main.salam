@@ -1,75 +1,114 @@
 // lang: en
 
-import conv
-
-mut amount_text := "100"
-mut rate_text := "1.2"
-mut result_text := ""
+mut names := Vector {} as Vector<str>
+mut phones := Vector {} as Vector<str>
+mut name_text := ""
+mut phone_text := ""
 mut problem := ""
 
-func set_amount(v: str):
-    amount_text = v
+func set_name(v: str):
+    name_text = v
 end
 
-func set_rate(v: str):
-    rate_text = v
+func set_phone(v: str):
+    phone_text = v
 end
 
-func convert():
-    mut amount := 0.0
-    try:
-        amount = conv.ParseFloat(amount_text)
-    catch e:
-        problem = "Amount must be a number: " + e.message
+func add_contact():
+    name := name_text.Trim()
+    phone := phone_text.Trim()
+    if name.Len() == 0:
+        problem = "Enter a name"
         ret
     end
-    mut rate := 0.0
-    try:
-        rate = conv.ParseFloat(rate_text)
-    catch e:
-        problem = "Rate must be a number: " + e.message
+    if phone.Len() == 0:
+        problem = "Enter a phone number"
         ret
     end
-    if amount < 0.0 or rate < 0.0:
-        problem = "Use positive numbers"
-        ret
-    end
+    names.Push(name)
+    phones.Push(phone)
+    name_text = ""
+    phone_text = ""
     problem = ""
-    result_text = conv.FormatFloatPrec(amount * rate, 2)
 end
 
-component Result:
-    box:
-        padding = 14
+func remove_contact(at: int):
+    names.RemoveAt(at)
+    phones.RemoveAt(at)
+end
+
+component ContactRow(name: str, phone: str, at: int):
+    item:
+        layout = "row"
+        align = "center"
+        gap = 8
+        padding = 10, 14
         radius = 12
         background = "#f8faff"
         border = 1, "solid", "#e4e9f5"
-        if problem.Len() > 0:
-            paragraph:
-                margin = 0
-                color = "#b42318"
-                content = problem
-            end
-        else:
-            paragraph:
-                margin = 0
-                color = "#1b2a4a"
-                font weight = "bold"
-                content = "Result: " + result_text
+        span:
+            grow = 1
+            content = name + ": " + phone
+        end
+        button:
+            padding = 6, 12
+            radius = 10
+            border = 0
+            background = "#fee2e2"
+            color = "#b91c1c"
+            font weight = "bold"
+            cursor = "pointer"
+            click = (): remove_contact(at) end
+            content = "delete"
+        end
+    end
+end
+
+component ContactList:
+    if problem.Len() > 0:
+        paragraph:
+            margin = 0
+            padding = 10, 12
+            radius = 10
+            background = "#fef2f2"
+            color = "#b42318"
+            content = problem
+        end
+    end
+    if names.Len() == 0:
+        paragraph:
+            margin = 0
+            padding = 16
+            text align = "center"
+            color = "#8892a6"
+            content = "No contacts yet."
+        end
+    else:
+        list:
+            padding = 0
+            margin = 0
+            gap = 8
+            each i, name in names:
+                ContactRow:
+                    key = i
+                    name = name
+                    phone = phones.Get(i)
+                    at = i
+                end
             end
         end
     end
 end
 
 page:
-    title = "Currency Converter"
+    title = "Contacts"
     box:
         min height = 100vh
         background = "#eef2ff"
         padding = 32, 16
         box:
             width = 100%
-            max width = 460
+            max width = 480
             margin = 0, "auto"
             padding = 28
             gap = 14
@@ -79,49 +118,47 @@ page:
             heading:
                 size = 1
                 margin = 0
-                content = "Currency Converter"
+                content = "Contacts"
             end
             paragraph:
                 margin = 0
                 color = "#5b6478"
                 font size = 14
-                content = "Enter an amount and a rate to see the converted value."
+                content = "Add a name and a phone number to your list."
             end
             paragraph:
                 margin = 0
-                font weight = "semibold"
                 font size = 13
-                content = "Amount"
+                font weight = "semibold"
+                content = "Name"
             end
             input:
-                value = amount_text
-                placeholder = "100"
-                input = set_amount
                 width = 100%
                 padding = 12, 14
                 radius = 12
                 border = 2, "solid", "#dde3f0"
                 font size = 15
+                value = name_text
+                placeholder = "Ada Lovelace"
+                input = set_name
             end
             paragraph:
                 margin = 0
-                font weight = "semibold"
                 font size = 13
-                content = "Rate"
+                font weight = "semibold"
+                content = "Phone"
             end
             input:
-                value = rate_text
-                placeholder = "1.2"
-                input = set_rate
                 width = 100%
                 padding = 12, 14
                 radius = 12
                 border = 2, "solid", "#dde3f0"
                 font size = 15
+                value = phone_text
+                placeholder = "+1 555 0100"
+                input = set_phone
             end
             button:
-                click = convert
-                content = "Convert"
                 width = 100%
                 padding = 12, 18
                 radius = 12
@@ -130,10 +167,10 @@ page:
                 color = "#ffffff"
                 font weight = "bold"
                 cursor = "pointer"
+                click = add_contact
+                content = "Add contact"
             end
-            Result: end
+            ContactList: end
         end
     end
 end
-
-
