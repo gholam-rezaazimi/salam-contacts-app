@@ -6,14 +6,6 @@ mut name_text := ""
 mut phone_text := ""
 mut problem := ""
 
-func set_name(v: str):
-    name_text = v
-end
-
-func set_phone(v: str):
-    phone_text = v
-end
-
 func add_contact():
     name := name_text.Trim()
     phone := phone_text.Trim()
@@ -140,7 +132,7 @@ page:
                 font size = 15
                 value = name_text
                 placeholder = "Ada Lovelace"
-                input = set_name
+                input = (v: str): name_text = v end
             end
             paragraph:
                 margin = 0
@@ -156,7 +148,7 @@ page:
                 font size = 15
                 value = phone_text
                 placeholder = "+1 555 0100"
-                input = set_phone
+                input = (v: str): phone_text = v end
             end
             button:
                 width = 100%
